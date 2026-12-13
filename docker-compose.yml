@@ -18,7 +18,7 @@ services:
       start_period: 15s
 
   # Inicializa el replica set de un nodo (necesario para transacciones en Yanki).
-  # El miembro se anuncia como localhost:27017 porque los microservicios corren en el host.
+  # El miembro se anuncia como 127.0.0.1:27017 (IPv4) porque los microservicios corren en el host y Docker publica solo en 127.0.0.1.
   mongodb-init:
     image: mongo:7.0
     container_name: bank-mongodb-init
@@ -34,7 +34,7 @@ services:
       - "mongodb:27017"
       - "--quiet"
       - "--eval"
-      - "try { rs.status(); print('replica set ya iniciado'); } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }); print('replica set rs0 iniciado'); }"
+      - "try { rs.status(); print('replica set ya iniciado'); } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] }); print('replica set rs0 iniciado'); }"
 
   kafka:
     image: apache/kafka:3.9.0
@@ -47,7 +47,7 @@ services:
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: "broker,controller"
       KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://localhost:9092"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://127.0.0.1:9092"
       KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
